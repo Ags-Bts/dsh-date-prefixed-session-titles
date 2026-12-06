@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Ags-Bts DSH plugins",
+    "zh": "Ags-Bts DSH 插件"
+  },
+  "description": {
+    "en": "DSH plugins by Ags-Bts.",
+    "zh": "Ags-Bts 的 DSH 插件。"
+  },
+  "metadata": {
+    "categories": {
+      "sessions": {
+        "title": {
+          "en": "Sessions",
+          "zh": "会话"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-date-prefixed-session-titles",
+      "title": {
+        "en": "Date-prefixed English keyword titles",
+        "zh": "日期前缀英文关键词标题"
+      },
+      "description": {
+        "en": "Adds a session-creation date prefix and one English keyword to automatic session titles.",
+        "zh": "自动为会话标题添加创建日期前缀，并生成一个英文关键词。"
+      },
+      "icon": "./icon.svg",
+      "author": "Ags-Bts",
+      "homepage": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles#readme",
+      "repository": {
+        "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles"
+      },
+      "metadata": {
+        "category": "sessions",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "session-title",
+          "date-prefix",
+          "keyword"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "2.0.0",
+          "publishTimestamp": 1796526339,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
+            "commit": "d31fe425adbac8f62b3d2c90b4568848d1d647f7"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}
