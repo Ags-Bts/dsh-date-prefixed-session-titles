@@ -52,11 +52,11 @@
       "versions": [
         {
           "version": "2.0.0",
-          "publishTimestamp": 1796526339,
+          "publishTimestamp": 1796526444,
           "source": {
             "type": "git",
             "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "d31fe425adbac8f62b3d2c90b4568848d1d647f7"
+            "commit": "0ec5c15a2771c9ab73cc63cd285d5d70be4045b5"
           },
           "engines": {
             "dsh": "^0.2.2-rc.5"
