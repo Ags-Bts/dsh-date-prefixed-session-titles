@@ -1,0 +1,78 @@
+/**
+ * Generate market-index.json for the DSH plugin market.
+ *
+ * The index pins the current HEAD commit, so commit plugin changes first and
+ * run this script afterwards; commit the regenerated market-index.json so the
+ * raw market URL serves the new version.
+ */
+
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+const repository = (manifest.repository?.url ?? '')
+  .replace(/^git\+/u, '')
+  .replace(/\.git$/u, '')
+if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/u.test(repository)) {
+  throw new Error('package.json repository.url must be a GitHub https repository URL')
+}
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+if (!/^[0-9a-f]{40}$/u.test(commit)) throw new Error('git rev-parse HEAD did not return a full commit SHA')
+
+const index = {
+  format: 1,
+  title: {
+    en: 'Ags-Bts DSH plugins',
+    zh: 'Ags-Bts DSH 插件',
+  },
+  description: {
+    en: 'DSH plugins by Ags-Bts.',
+    zh: 'Ags-Bts 的 DSH 插件。',
+  },
+  metadata: {
+    categories: {
+      sessions: {
+        title: { en: 'Sessions', zh: '会话' },
+      },
+    },
+    labels: {},
+    sortKeys: {},
+  },
+  plugins: [
+    {
+      name: manifest.name,
+      title: {
+        en: 'Date-prefixed English keyword titles',
+        zh: '日期前缀英文关键词标题',
+      },
+      description: {
+        en: 'Adds a session-creation date prefix and one English keyword to automatic session titles.',
+        zh: '自动为会话标题添加创建日期前缀，并生成一个英文关键词。',
+      },
+      icon: './icon.svg',
+      author: 'Ags-Bts',
+      homepage: 'https://github.com/Ags-Bts/dsh-date-prefixed-session-titles#readme',
+      repository: { url: repository },
+      metadata: {
+        category: 'sessions',
+        keywords: ['dsh', 'dsh-plugin', 'session-title', 'date-prefix', 'keyword'],
+        labels: [],
+        sortKeys: {},
+      },
+      versions: [
+        {
+          version: manifest.version,
+          publishTimestamp: Math.floor(Date.now() / 1000),
+          source: { type: 'git', url: repository, commit },
+          engines: { dsh: '^0.2.2-rc.5' },
+        },
+      ],
+    },
+  ],
+}
+
+writeFileSync(resolve(root, 'market-index.json'), `${JSON.stringify(index, null, 2)}\n`)
+console.log(`wrote market-index.json for ${manifest.name}@${manifest.version} at ${commit}`)

@@ -1,0 +1,6 @@
+- id: session-title-llm
+  disabled: true
+
+- insert:
+    - id: date-prefixed-session-titles
+      name: 'dsh-date-prefixed-session-titles'
