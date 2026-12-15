@@ -7,7 +7,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -19,8 +19,20 @@ const repository = (manifest.repository?.url ?? '')
 if (!/^https:\/\/github\.com\/[^/]+\/[^/]+$/u.test(repository)) {
   throw new Error('package.json repository.url must be a GitHub https repository URL')
 }
+const enginesDsh = manifest.engines?.dsh
+if (typeof enginesDsh !== 'string' || enginesDsh.trim() === '') {
+  throw new Error('package.json engines.dsh must be a non-empty SemVer range')
+}
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 if (!/^[0-9a-f]{40}$/u.test(commit)) throw new Error('git rev-parse HEAD did not return a full commit SHA')
+
+const indexPath = resolve(root, 'market-index.json')
+let previousVersions = []
+if (existsSync(indexPath)) {
+  const previous = JSON.parse(readFileSync(indexPath, 'utf8'))
+  const plugin = previous.plugins?.find(entry => entry.name === manifest.name)
+  if (plugin !== undefined) previousVersions = plugin.versions.filter(version => version.version !== manifest.version)
+}
 
 const index = {
   format: 1,
@@ -67,8 +79,9 @@ const index = {
           version: manifest.version,
           publishTimestamp: Math.floor(Date.now() / 1000),
           source: { type: 'git', url: repository, commit },
-          engines: { dsh: '^0.2.2-rc.5' },
+          engines: { dsh: enginesDsh },
         },
+        ...previousVersions,
       ],
     },
   ],

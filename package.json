@@ -1,6 +1,6 @@
 {
   "name": "dsh-date-prefixed-session-titles",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "Adds a session-creation date prefix and one English keyword to automatic session titles.",
   "license": "MIT",
@@ -12,6 +12,9 @@
   "homepage": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles#readme",
   "bugs": {
     "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
   },
   "keywords": [
     "dsh",

@@ -43,6 +43,9 @@ No configuration is required. `TITLE_COLUMNS` and `KEYWORD_MAX_WORDS` in
 
 ## Install from GitHub / plugin market
 
+Version 2.1.0 supports DSH 0.3.0-rc.2. The 2.0.0 entry remains in the market
+index for DSH 0.2.2-rc.5.
+
 This repository is also a DSH plugin market index source. In DSH, enable
 **Custom plugin indexes** under **Experimental plugins**, open **Discover**, and
 add this index URL:

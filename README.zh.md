@@ -25,6 +25,8 @@
 
 ## 从 GitHub / 插件市场安装
 
+2.1.0 支持 DSH 0.3.0-rc.2；2.0.0 条目仍保留在插件市场索引中，供 DSH 0.2.2-rc.5 使用。
+
 本仓库同时是一个 DSH 插件市场索引源。在 DSH 的 **Plugins** 页面打开
 **Experimental plugins** 下的 **Custom plugin indexes**，进入 **Discover**，添加：
 
