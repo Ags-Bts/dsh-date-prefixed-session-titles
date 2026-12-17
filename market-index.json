@@ -24,12 +24,12 @@
     {
       "name": "dsh-date-prefixed-session-titles",
       "title": {
-        "en": "Date-prefixed English keyword titles",
-        "zh": "日期前缀英文关键词标题"
+        "en": "MMDD | Title",
+        "zh": "MMDD | Title"
       },
       "description": {
-        "en": "Adds a session-creation date prefix and one English keyword to automatic session titles.",
-        "zh": "自动为会话标题添加创建日期前缀，并生成一个英文关键词。"
+        "en": "Keep the conversation title concise",
+        "zh": "保持会话标题简洁"
       },
       "icon": "./icon.svg",
       "author": "Ags-Bts",
@@ -50,6 +50,18 @@
         "sortKeys": {}
       },
       "versions": [
+        {
+          "version": "2.1.1",
+          "publishTimestamp": 1797495273,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
+            "commit": "af28fe5a73f750424e4955d9c1b9b5e8b22635fc"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.2"
+          }
+        },
         {
           "version": "2.1.0",
           "publishTimestamp": 1797322938,
