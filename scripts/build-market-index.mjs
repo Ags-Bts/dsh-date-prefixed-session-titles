@@ -13,6 +13,12 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+const localeEn = JSON.parse(readFileSync(resolve(root, 'locale', 'en.json'), 'utf8')).meta
+const localeZh = JSON.parse(readFileSync(resolve(root, 'locale', 'zh.json'), 'utf8')).meta
+if (typeof localeEn?.title !== 'string' || typeof localeEn?.description !== 'string'
+  || typeof localeZh?.title !== 'string' || typeof localeZh?.description !== 'string') {
+  throw new Error('locale/en.json and locale/zh.json must define meta.title and meta.description')
+}
 const repository = (manifest.repository?.url ?? '')
   .replace(/^git\+/u, '')
   .replace(/\.git$/u, '')
@@ -57,12 +63,12 @@ const index = {
     {
       name: manifest.name,
       title: {
-        en: 'Date-prefixed English keyword titles',
-        zh: '日期前缀英文关键词标题',
+        en: localeEn.title,
+        zh: localeZh.title,
       },
       description: {
-        en: 'Adds a session-creation date prefix and one English keyword to automatic session titles.',
-        zh: '自动为会话标题添加创建日期前缀，并生成一个英文关键词。',
+        en: localeEn.description,
+        zh: localeZh.description,
       },
       icon: './icon.svg',
       author: 'Ags-Bts',

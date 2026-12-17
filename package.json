@@ -1,8 +1,8 @@
 {
   "name": "dsh-date-prefixed-session-titles",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "type": "module",
-  "description": "Adds a session-creation date prefix and one English keyword to automatic session titles.",
+  "description": "Keep the conversation title concise",
   "license": "MIT",
   "author": "Ags-Bts",
   "repository": {
@@ -34,7 +34,6 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
-    "README.zh.md",
     "icon.svg",
     "market-index.json"
   ],

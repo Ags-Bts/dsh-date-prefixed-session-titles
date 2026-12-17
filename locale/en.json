@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Date-prefixed English keyword titles",
-    "description": "Prefixes automatic session titles with the session's creation date (MMDD | ) and replaces the title body with one English keyword (up to two words for proper nouns). Reuses the session-title service's single auxiliary model request, so no extra request is added; manual renames are left unchanged. Disabling the bundle stops future corrections, and titles already stored stay unchanged."
+    "title": "MMDD | Title",
+    "description": "Keep the conversation title concise"
   }
 }
