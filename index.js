@@ -77,7 +77,9 @@ async function requestKeyword(ctx, request, first) {
       id: randomUUID(),
       role: 'user',
       content: [{ type: 'text', text: input }],
-      source: { kind: 'user' },
+      // The session format v4 relationship check requires this title-request
+      // message to have the session-title-llm source kind.
+      source: { kind: 'dsh-session-title-llm' },
     }
     const options = {
       ...call.config,
