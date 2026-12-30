@@ -51,6 +51,18 @@
       },
       "versions": [
         {
+          "version": "2.1.4",
+          "publishTimestamp": 1798609149,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
+            "commit": "36c0612424ff04fa069acf082f0577ccd892d7af"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.2"
+          }
+        },
+        {
           "version": "2.1.3",
           "publishTimestamp": 1798608727,
           "source": {
