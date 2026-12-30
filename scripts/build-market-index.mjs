@@ -11,6 +11,45 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+/**
+ * Compare two exact SemVer versions by precedence.
+ * @param {string} left - first exact version.
+ * @param {string} right - second exact version.
+ * @returns {number} negative when left precedes right, zero when equal, positive otherwise.
+ */
+function compareVersions(left, right) {
+  const parse = (value) => {
+    const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u.exec(value)
+    if (match === null) throw new Error(`version must be exact SemVer: ${value}`)
+    return {
+      core: [Number(match[1]), Number(match[2]), Number(match[3])],
+      prerelease: match[4]?.split('.'),
+    }
+  }
+  const a = parse(left)
+  const b = parse(right)
+  for (let index = 0; index < 3; index += 1) {
+    if (a.core[index] !== b.core[index]) return a.core[index] < b.core[index] ? -1 : 1
+  }
+  if (a.prerelease === undefined || b.prerelease === undefined) {
+    return a.prerelease === b.prerelease ? 0 : a.prerelease === undefined ? 1 : -1
+  }
+  const length = Math.max(a.prerelease.length, b.prerelease.length)
+  for (let index = 0; index < length; index += 1) {
+    const x = a.prerelease[index]
+    const y = b.prerelease[index]
+    if (x === undefined) return -1
+    if (y === undefined) return 1
+    if (x === y) continue
+    const xNumeric = /^\d+$/u.test(x)
+    const yNumeric = /^\d+$/u.test(y)
+    if (xNumeric && yNumeric) return Number(x) < Number(y) ? -1 : 1
+    if (xNumeric !== yNumeric) return xNumeric ? -1 : 1
+    return x < y ? -1 : 1
+  }
+  return 0
+}
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 const localeEn = JSON.parse(readFileSync(resolve(root, 'locale', 'en.json'), 'utf8')).meta
@@ -39,6 +78,11 @@ if (existsSync(indexPath)) {
   const plugin = previous.plugins?.find(entry => entry.name === manifest.name)
   if (plugin !== undefined) previousVersions = plugin.versions.filter(version => version.version !== manifest.version)
 }
+
+// DSH's market selects the highest compatible stable version. Keep only
+// releases older than the current one so retiring a version scheme
+// (2.1.4 -> 0.4.1) cannot leave a legacy release as the market default.
+previousVersions = previousVersions.filter(version => compareVersions(version.version, manifest.version) < 0)
 
 const index = {
   format: 1,
