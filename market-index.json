@@ -52,86 +52,14 @@
       "versions": [
         {
           "version": "0.4.1",
-          "publishTimestamp": 1798609505,
+          "publishTimestamp": 1798609732,
           "source": {
             "type": "git",
             "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "03ff320841810efc56b98c31e132a6e06cc9b3a4"
+            "commit": "6264303c3a93f0f901bfc372672c93b8d1a15d3b"
           },
           "engines": {
             "dsh": "^0.4.0-rc.2"
-          }
-        },
-        {
-          "version": "2.1.4",
-          "publishTimestamp": 1798609149,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "36c0612424ff04fa069acf082f0577ccd892d7af"
-          },
-          "engines": {
-            "dsh": "^0.4.0-rc.2"
-          }
-        },
-        {
-          "version": "2.1.3",
-          "publishTimestamp": 1798608727,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "2eb8e6573e329e657e4711111d5df6ceeeeae37e"
-          },
-          "engines": {
-            "dsh": "^0.4.0-rc.2"
-          }
-        },
-        {
-          "version": "2.1.2",
-          "publishTimestamp": 1797512340,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "6fe79a882d3c2ec75883be3a6f18d4ab19514bf7"
-          },
-          "engines": {
-            "dsh": "^0.3.0-rc.2"
-          }
-        },
-        {
-          "version": "2.1.1",
-          "publishTimestamp": 1797495273,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "af28fe5a73f750424e4955d9c1b9b5e8b22635fc"
-          },
-          "engines": {
-            "dsh": "^0.3.0-rc.2"
-          }
-        },
-        {
-          "version": "2.1.0",
-          "publishTimestamp": 1797322938,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "9811bb3cf3187a93edc7376d74c826eaf05470b1"
-          },
-          "engines": {
-            "dsh": "^0.3.0-rc.2"
-          }
-        },
-        {
-          "version": "2.0.0",
-          "publishTimestamp": 1796526444,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/Ags-Bts/dsh-date-prefixed-session-titles",
-            "commit": "0ec5c15a2771c9ab73cc63cd285d5d70be4045b5"
-          },
-          "engines": {
-            "dsh": "^0.2.2-rc.5"
           }
         }
       ]
