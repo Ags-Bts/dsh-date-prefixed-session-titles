@@ -5,20 +5,26 @@
  * model for one English keyword, then writes `MMDD | Keyword` using the
  * session's own creation date. A small event listener repairs automatic titles
  * that bypass the provider (for example the deterministic fallback) and keeps
- * the sidebar-width budget. The provider uses the session-title service's one
- * auxiliary request; it adds no second model call.
+ * the sidebar-width budget. The provider uses the shared title executor, so it
+ * follows the auxiliary-model route and logging rules of the running DSH.
  */
 
-import { randomUUID } from 'node:crypto'
+import {
+  bindSessionTitleModel,
+  executeSessionTitleLlm,
+  resolveSessionTitleLlmConfig,
+} from '@deepseek-ai/dsh-session-title-llm'
 import { keywordFromText, renderTitle } from './title.js'
 
 /** Registered provider id recorded on accepted titles and auxiliary requests. */
 const PROVIDER_ID = 'date-prefix-english-keyword'
 
 /** Input/output/time bounds for the single auxiliary title request. */
-const MAX_INPUT_BYTES = 4096
-const MAX_OUTPUT_TOKENS = 4096
-const REQUEST_TIMEOUT_MS = 60000
+const EXECUTION = resolveSessionTitleLlmConfig({
+  maxInputBytes: 4096,
+  maxOutputTokens: 4096,
+  timeoutMs: 60000,
+})
 
 /** Instruction that makes the model return a short English category label. */
 const SYSTEM_PROMPT = [
@@ -41,105 +47,25 @@ function frameMessage(message) {
 }
 
 /**
- * Ask the current session route for one English keyword.
- *
- * The request mirrors the shipped title execution policy: preparation keeps
- * the route captured for the session, the request is logged as a title request,
- * and cancellation or timeout aborts the stream. Only text blocks are accepted;
- * tool calls and truncated output are rejected so the fallback title remains.
- * @param {import('@deepseek-ai/cordis').Context} ctx - context exposing the LLM service.
- * @param {import('@deepseek-ai/dsh-session-title').SessionTitleProviderRequest} request - title provider input.
- * @param {import('@deepseek-ai/dsh-session-title').SessionTitleUserMessage} first - first eligible human message.
- * @returns {Promise<string>} normalized English keyword.
+ * Interpret the shared executor response as an English keyword.
+ * @param {import('@deepseek-ai/dsh-session-title-llm').SessionTitleLlmResponse} response - assembled title response.
+ * @returns {string} normalized English keyword.
  */
-async function requestKeyword(ctx, request, first) {
-  const route = request.route
-  if (route === undefined) throw new Error('keyword title request requires a logged model route')
-  const input = frameMessage(first)
-  const inputBytes = Buffer.byteLength(input, 'utf8')
-  if (inputBytes > MAX_INPUT_BYTES) {
-    throw new Error(`keyword title input is ${inputBytes} bytes, exceeding ${MAX_INPUT_BYTES}`)
+function keywordFromResponse(response) {
+  if (response.finish.kind === 'tool-calls') {
+    throw new Error('keyword title output must contain text only')
   }
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(new Error('keyword title request timed out')), REQUEST_TIMEOUT_MS)
-  const signal = AbortSignal.any([request.signal, controller.signal])
-  try {
-    const call = await ctx.llm.prepareCall({
-      provider: route.provider,
-      model: route.model,
-      maxTokens: MAX_OUTPUT_TOKENS,
-    }, signal, (controls, model) => {
-      const effort = model.reasoning?.efforts[0]?.id
-      return effort === undefined ? controls : { ...controls, reasoningEffort: effort }
-    })
-    const message = {
-      id: randomUUID(),
-      role: 'user',
-      content: [{ type: 'text', text: input }],
-      // The session format v4 relationship check requires this title-request
-      // message to have the session-title-llm source kind.
-      source: { kind: 'dsh-session-title-llm' },
-    }
-    const options = {
-      ...call.config,
-      messages: [message],
-      system: SYSTEM_PROMPT,
-      sessionId: request.session.id,
-      purpose: 'session-title',
-      signal,
-    }
-    request.session.append('session/title-llm-request', {
-      titleProvider: PROVIDER_ID,
-      messageSeqs: [first.seq],
-      route,
-      system: SYSTEM_PROMPT,
-      messages: [message],
-      maxTokens: MAX_OUTPUT_TOKENS,
-      ...call.config.reasoningEffort === undefined ? {} : { reasoningEffort: call.config.reasoningEffort },
-    })
-
-    const textBlocks = new Map()
-    let finish
-    let sawToolCall = false
-    for await (const chunk of call.stream(options)) {
-      signal.throwIfAborted()
-      switch (chunk.type) {
-        case 'text-delta':
-          textBlocks.set(chunk.index, (textBlocks.get(chunk.index) ?? '') + chunk.text)
-          break
-        case 'reasoning-delta':
-        case 'usage':
-          break
-        case 'block-start':
-          if (chunk.blockType === 'tool-call') sawToolCall = true
-          break
-        case 'block-end':
-          if (chunk.block.type === 'text') textBlocks.set(chunk.index, chunk.block.text)
-          else if (chunk.block.type === 'tool-call') sawToolCall = true
-          break
-        case 'tool-call-delta':
-          sawToolCall = true
-          break
-        case 'finish':
-          finish = chunk.reason
-          break
-        default:
-          break
-      }
-    }
-    signal.throwIfAborted()
-    if (sawToolCall || finish?.kind === 'tool-calls') {
-      throw new Error('keyword title output must contain text only')
-    }
-    if (finish?.kind === 'max-tokens') throw new Error('keyword title output reached maxOutputTokens')
-    if (finish?.kind === 'error' || finish?.kind === 'aborted') {
-      throw new Error(finish.failure.message)
-    }
-    return keywordFromText(Array.from(textBlocks.values()).join(' '))
-  } finally {
-    clearTimeout(timer)
+  if (response.finish.kind === 'max-tokens') {
+    throw new Error('keyword title output reached maxOutputTokens')
   }
+  if (response.blocks.some(block => block.type === 'tool-call')) {
+    throw new Error('keyword title output must contain text only')
+  }
+  const text = response.blocks
+    .filter(block => block.type === 'text')
+    .map(block => block.text)
+    .join(' ')
+  return keywordFromText(text)
 }
 
 /** Latest title event per live session, so the hot path never rescans the log. */
@@ -188,20 +114,26 @@ function fixTitle(ctx, session) {
 /**
  * Register the English-keyword title provider.
  * @param {import('@deepseek-ai/cordis').Context} ctx - context exposing sessionTitle, llm, and session store.
+ * @param {import('@deepseek-ai/dsh-auxiliary-model').AuxiliarySlot} slot - shared session-title model slot.
  * @returns {void}
  */
-function registerProvider(ctx) {
+function registerProvider(ctx, slot) {
   ctx.sessionTitle.register({
     id: PROVIDER_ID,
     automatic: 'first-prompt',
     async generate(request) {
       const first = request.messages[0]
       if (first === undefined) throw new Error('keyword title provider requires one human message')
-      const keyword = await requestKeyword(ctx, request, first)
-      return {
-        title: renderTitle(request.session.header.createdAt, keyword),
+      const response = await executeSessionTitleLlm(ctx, EXECUTION, request, PROVIDER_ID, {
+        slot,
+        system: SYSTEM_PROMPT,
+        input: frameMessage(first),
         messageSeqs: [first.seq],
-        ...request.route === undefined ? {} : { model: request.route },
+      })
+      return {
+        title: renderTitle(request.session.header.createdAt, keywordFromResponse(response)),
+        messageSeqs: [first.seq],
+        model: response.model,
       }
     },
   })
@@ -213,8 +145,9 @@ function registerProvider(ctx) {
  * @returns {void}
  */
 export function apply(root) {
+  const titleSlot = bindSessionTitleModel(root)
   root.inject(['sessions', 'sessionTitle', 'llm'], (ctx) => {
-    registerProvider(ctx)
+    registerProvider(ctx, titleSlot)
 
     /** Sessions with one correction already queued for the next microtask. */
     const queued = new WeakSet()
